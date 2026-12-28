@@ -36,6 +36,13 @@ export default function TrashScreen() {
     exitSelectMode();
   };
 
+  // 사용자가 시스템 확인 창에서 거절해도 deleteAssetsAsync는 reject한다.
+  const deleteFromLibrary = async (ids: string[]) => {
+    const deleted = await MediaLibrary.deleteAssetsAsync(ids).catch(() => false);
+    if (!deleted) Alert.alert('삭제되지 않음', '사진이 휴지통에 그대로 남아 있습니다.');
+    return deleted;
+  };
+
   const handleDeleteSelected = () => {
     Alert.alert('영구 삭제', `선택한 ${selected.size}장을 완전히 삭제할까요? 복구할 수 없습니다.`, [
       { text: '취소', style: 'cancel' },
@@ -43,7 +50,7 @@ export default function TrashScreen() {
         text: '삭제', style: 'destructive',
         onPress: async () => {
           const ids = Array.from(selected);
-          try { await MediaLibrary.deleteAssetsAsync(ids); } catch {}
+          if (!(await deleteFromLibrary(ids))) return;
           ids.forEach((id) => removeFromTrash(id));
           exitSelectMode();
         },
@@ -57,7 +64,7 @@ export default function TrashScreen() {
       {
         text: '전체 삭제', style: 'destructive',
         onPress: async () => {
-          try { await MediaLibrary.deleteAssetsAsync(trashedAssets.map((t) => t.asset.id)); } catch {}
+          if (!(await deleteFromLibrary(trashedAssets.map((t) => t.asset.id)))) return;
           clearTrash();
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         },
