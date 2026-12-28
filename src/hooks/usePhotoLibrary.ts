@@ -48,7 +48,7 @@ export function usePhotoLibrary() {
 
       const groupMap = new Map<string, PhotoGroup>();
       for (const asset of result.assets) {
-        const date = new Date(asset.creationTime * 1000);
+        const date = new Date(asset.creationTime); // iOS·Android 모두 밀리초
         const year = date.getFullYear().toString();
         const monthIdx = date.getMonth();
         const key = `${year}-${monthIdx}`;
